@@ -76,6 +76,10 @@ The workflow input `skip_tests` skips the build-time tests (recorded in the Rele
   ```
 
 - Run `sshd -t` on the old version first to confirm the current config is valid, and again after upgrading.
+  `sshd -t` needs `/run/sshd` (the `RuntimeDirectory` of `ssh.service`). On a host that uses socket
+  activation with an idle service (the 24.04 default) the directory does not exist and `sshd -t` reports
+  `Missing privilege separation directory: /run/sshd`; run `sudo install -d -m 0755 /run/sshd` first.
+  This is a limitation of `sshd -t`, not a configuration problem.
 - Keep the old `.deb` files (`apt-get download` or `/var/cache/apt/archives`) for rollback.
 - Compatibility: DSA was removed in 10.0; sshd's default KEX no longer includes `diffie-hellman-group*`
   or group-exchange, so old clients or network gear may fail to connect; since 10.1 a client warns when a

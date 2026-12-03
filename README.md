@@ -69,6 +69,9 @@ pool 內的檔案日後可能被取代，所以才把這個 tarball 放進 repo�
   ```
 
 - 先在舊版上執行 `sshd -t`，確認現有設定有效；升級後再執行一次。
+  `sshd -t` 需要 `/run/sshd`（`ssh.service` 的 `RuntimeDirectory`）。在使用 socket activation 且服務閒置的主機
+  （24.04 預設）該目錄不存在，會報 `Missing privilege separation directory: /run/sshd`，
+  先執行 `sudo install -d -m 0755 /run/sshd` 即可。這是 `sshd -t` 的限制，不代表設定有問題。
 - 保留舊版 `.deb`（`apt-get download` 或 `/var/cache/apt/archives`）以便回滾。
 - 相容性：10.0 起移除 DSA；sshd 預設 KEX 不再包含 `diffie-hellman-group*` 與 group-exchange，
   舊的 client 或網路設備可能連不上；10.1 起 client 連到沒有 PQ KEX 的伺服器會顯示警告。

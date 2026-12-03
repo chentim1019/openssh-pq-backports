@@ -78,7 +78,8 @@ patches of the packaging below plus the per-release adjustments listed here.
 \`\`\`
 sha256sum -c SHA256SUMS
 tar -xzf openssh-${UPSTREAM_VERSION}-ubuntu<release>-<arch>.tar.gz
-sudo sshd -t        # on the OLD version first, to see your current config is valid
+sudo install -d -m 0755 /run/sshd   # sshd -t needs it; absent while ssh.service is idle
+sudo sshd -t                        # on the OLD version first, to see your current config is valid
 arch=\$(dpkg --print-architecture)
 sudo apt-get install ./openssh-client_*_\${arch}.deb ./openssh-server_*_\${arch}.deb \\
     ./openssh-sftp-server_*_\${arch}.deb ./openssh-common_*_\${arch}.deb

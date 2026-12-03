@@ -61,6 +61,10 @@ after=$(snapshot)
 echo "== after =="; echo "$after"; activity; echo "version: $(ssh -V 2>&1)"
 
 ssh -V 2>&1 | grep -q "^OpenSSH_${UPSTREAM_VERSION}" || die "upgrade did not install OpenSSH ${UPSTREAM_VERSION}"
+# /run/sshd is the RuntimeDirectory of ssh.service. Under socket activation (the 24.04
+# default) the service is idle after the upgrade, so the directory does not exist and
+# sshd -t would fail with "Missing privilege separation directory". Create it as the service would.
+install -d -m 0755 /run/sshd
 sshd -t || die "sshd -t failed after upgrade"
 
 # Enablement and the listening state must be unchanged by the upgrade.
