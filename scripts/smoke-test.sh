@@ -4,7 +4,8 @@
 #
 # What it proves:
 #   - the debs are installable as an upgrade of the distro packages (dependencies satisfiable);
-#   - the sshd user, the _ssh group and the setgid ssh-agent exist after install;
+#   - the sshd user and the _ssh group exist after install, and the packaged tmpfiles.d file makes
+#     ssh-agent setgid _ssh (applied by hand: the postinst skips it without a running systemd);
 #   - sshd accepts its default configuration (sshd -t);
 #   - a real login negotiates mlkem768x25519-sha256.
 # What it cannot prove: how systemd enables ssh.service/ssh.socket (no systemd here);
@@ -58,6 +59,12 @@ for p in openssh-client openssh-server openssh-sftp-server openssh-common; do
 done
 getent passwd sshd >/dev/null || fail "user sshd does not exist"
 getent group _ssh >/dev/null || fail "group _ssh does not exist"
+# The postinst only runs systemd-tmpfiles when systemd is running (/run/systemd/system exists), which
+# is not the case in a container. Apply the packaged tmpfiles.d file the way a real host would, so
+# the check also proves this release's systemd can parse it ("z /usr/bin/ssh-agent 2755 root _ssh").
+echo "ssh-agent right after install (no systemd running): $(stat -c '%a %U:%G' /usr/bin/ssh-agent)"
+command -v systemd-tmpfiles >/dev/null || fail "systemd-tmpfiles is not installed"
+systemd-tmpfiles --create openssh-client.conf || fail "systemd-tmpfiles could not apply openssh-client.conf"
 agent=$(stat -c '%a %U:%G' /usr/bin/ssh-agent)
 [ "$agent" = "2755 root:_ssh" ] || fail "/usr/bin/ssh-agent is '$agent', expected '2755 root:_ssh'"
 

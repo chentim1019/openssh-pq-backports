@@ -67,6 +67,11 @@ ssh -V 2>&1 | grep -q "^OpenSSH_${UPSTREAM_VERSION}" || die "upgrade did not ins
 install -d -m 0755 /run/sshd
 sshd -t || die "sshd -t failed after upgrade"
 
+# On a host with running systemd the postinst applies the tmpfiles.d file itself.
+agent=$(stat -c '%a %U:%G' /usr/bin/ssh-agent)
+echo "ssh-agent after upgrade: $agent"
+[ "$agent" = "2755 root:_ssh" ] || die "/usr/bin/ssh-agent is '$agent' after the upgrade, expected '2755 root:_ssh'"
+
 # Enablement and the listening state must be unchanged by the upgrade.
 if [ "$before" != "$after" ]; then
     diff <(echo "$before") <(echo "$after") || true
