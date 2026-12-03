@@ -12,7 +12,7 @@ on:
         type: string
         default: "20.04,22.04,24.04"
       skip_tests:
-        description: "Skip the upstream regression suite (DEB_BUILD_OPTIONS=nocheck)"
+        description: "Skip the build-time unit and compat tests (DEB_BUILD_OPTIONS=nocheck)"
         type: boolean
         default: false
       publish:

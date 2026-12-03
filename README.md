@@ -35,7 +35,9 @@ pool 內的檔案日後可能被取代，所以才把這個 tarball 放進 repo�
 | 20.04 | 同 22.04，另加 `no-libfido2`（focal 的 libfido2 1.3.1 低於所需的 1.5.0，**失去內建 FIDO2/security key 支援**），並從 `focal-backports` 安裝 debhelper 13.6 |
 
 建置選擇：`pkg.openssh.nognome` profile（不產生 `ssh-askpass-gnome`，不需要 GTK）。
-上游回歸測試預設會執行；可在 workflow 輸入 `skip_tests` 跳過（會記錄在 Release notes）。
+建置時會執行上游的單元測試與相容性測試（Debian packaging 的 `make unit compat-tests`）；
+**完整的整合回歸測試不會執行**（它被放在 `openssh-tests` 套件，由 Debian 的 autopkgtest 使用）。
+可在 workflow 輸入 `skip_tests` 跳過建置時的測試（會記錄在 Release notes）。
 
 ## 使用方式
 

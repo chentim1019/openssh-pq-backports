@@ -38,7 +38,9 @@ tarball is vendored.
 | 20.04 | Same as 22.04 plus `no-libfido2` (focal's libfido2 1.3.1 is below the required 1.5.0, so **built-in FIDO2/security-key support is lost**); debhelper 13.6 comes from `focal-backports` |
 
 Build choices: the `pkg.openssh.nognome` profile (no `ssh-askpass-gnome`, no GTK needed). The upstream
-regression suite runs by default; the workflow input `skip_tests` skips it (recorded in the Release notes).
+unit and compat tests run during the build (the Debian packaging's `make unit compat-tests`); the **full
+integration regression suite is not run** (it ships in the `openssh-tests` package, used by Debian's autopkgtest).
+The workflow input `skip_tests` skips the build-time tests (recorded in the Release notes).
 
 ## Usage
 

@@ -8,7 +8,7 @@
 #   outdir   receives *.deb, SHA256SUMS-<arch> and build.log
 #
 # Environment:
-#   SKIP_TESTS=1         add DEB_BUILD_OPTIONS=nocheck (skip upstream regression tests)
+#   SKIP_TESTS=1         add DEB_BUILD_OPTIONS=nocheck (skip the build-time unit/compat tests)
 #   HOST_UID, HOST_GID   chown the outputs to this owner when finished
 set -euo pipefail
 

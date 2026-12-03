@@ -62,6 +62,9 @@ agent=$(stat -c '%a %U:%G' /usr/bin/ssh-agent)
 [ "$agent" = "2755 root:_ssh" ] || fail "/usr/bin/ssh-agent is '$agent', expected '2755 root:_ssh'"
 
 ssh-keygen -A
+# sshd -t insists on the privilege separation directory. On a real host the service
+# (RuntimeDirectory=sshd) or systemd-tmpfiles creates it; there is no systemd here.
+mkdir -p /run/sshd
 sshd -t || fail "sshd -t rejected the default configuration"
 echo "version, accounts, ssh-agent permissions and sshd -t: OK"
 echo "::endgroup::"
@@ -72,7 +75,6 @@ install -d -m 700 -o smoke -g smoke /home/smoke/.ssh
 ssh-keygen -q -t ed25519 -N '' -f /root/smoke_key
 install -m 600 -o smoke -g smoke /root/smoke_key.pub /home/smoke/.ssh/authorized_keys
 
-mkdir -p /run/sshd
 /usr/sbin/sshd -D -e -p 2222 -o ListenAddress=127.0.0.1 -o PidFile=/run/sshd-smoke.pid 2>/root/sshd.log &
 sshd_pid=$!
 trap 'kill "$sshd_pid" 2>/dev/null || true' EXIT

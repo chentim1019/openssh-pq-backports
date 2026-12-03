@@ -12,7 +12,7 @@
 # characters (such as "~") in asset names, which would break the checksum file.
 #
 # Usage: make-release.sh <artifacts-dir> <dist-dir>
-# Environment: TESTS_SKIPPED=1 records that the upstream regression suite was skipped.
+# Environment: TESTS_SKIPPED=1 records that the build-time unit/compat tests were skipped.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -55,7 +55,7 @@ echo "$tag" > "$dist/TAG"
 if [ "${TESTS_SKIPPED:-0}" = "1" ]; then
     tests_line="skipped (DEB_BUILD_OPTIONS=nocheck)"
 else
-    tests_line="run during the build"
+    tests_line="unit and compat tests run during the build (the full regression suite in openssh-tests was not run)"
 fi
 
 cat > "$dist/RELEASE_NOTES.md" <<EOF
@@ -69,7 +69,7 @@ patches of the packaging below plus the per-release adjustments listed here.
   \`${UPSTREAM_SIGNING_KEY_FPR}\`, SHA256 \`${UPSTREAM_SHA256}\`
 - Packaging: Ubuntu \`${PACKAGING_DEB_VERSION}\` from \`${PACKAGING_SUITE}\`, SHA256 \`${PACKAGING_SHA256}\`
 - Package version: \`${PACKAGING_DEB_VERSION}~bpo<release>.${BACKPORT_REVISION}\`
-- Upstream regression tests: ${tests_line}
+- Upstream tests: ${tests_line}
 - Build profile: \`${BUILD_PROFILES}\` (no ssh-askpass-gnome)
 - Per-release adjustments: see packaging/overlays/*.series in the repository
 
