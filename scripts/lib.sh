@@ -25,11 +25,12 @@ codename_for() {
         20.04) echo focal ;;
         22.04) echo jammy ;;
         24.04) echo noble ;;
+        26.04) echo resolute ;;
         *) die "unsupported Ubuntu release: $1" ;;
     esac
 }
 
-# Ubuntu2004 / Ubuntu2204 / Ubuntu2404
+# Ubuntu2004 / Ubuntu2204 / Ubuntu2404 / Ubuntu2604
 release_dir_name() {
     echo "Ubuntu${1//./}"
 }

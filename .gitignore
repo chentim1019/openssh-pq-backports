@@ -5,6 +5,8 @@ Ubuntu2204/*.deb
 Ubuntu2204/SHA256SUMS-*
 Ubuntu2404/*.deb
 Ubuntu2404/SHA256SUMS-*
+Ubuntu2604/*.deb
+Ubuntu2604/SHA256SUMS-*
 /out/
 /dist/
 /artifacts/

@@ -1,6 +1,6 @@
 name: build-openssh-pq
 
-# Builds OpenSSH (see config/versions.env) as .deb packages for Ubuntu 20.04 / 22.04 / 24.04
+# Builds OpenSSH (see config/versions.env) as .deb packages for Ubuntu 20.04 / 22.04 / 24.04 / 26.04
 # on amd64 and arm64, smoke-tests them, and optionally publishes a GitHub Release.
 # Manual only: every run costs runner minutes in a private repository.
 
@@ -10,7 +10,7 @@ on:
       releases:
         description: "Ubuntu releases to build, comma separated"
         type: string
-        default: "20.04,22.04,24.04"
+        default: "20.04,22.04,24.04,26.04"
       skip_tests:
         description: "Skip the build-time unit and compat tests (DEB_BUILD_OPTIONS=nocheck)"
         type: boolean
@@ -48,7 +48,7 @@ jobs:
           sysd='[]'
           for r in "${want[@]}"; do
             case "$r" in
-              20.04|22.04|24.04) ;;
+              20.04|22.04|24.04|26.04) ;;
               *) echo "unsupported release: $r" >&2; exit 1 ;;
             esac
             for arch in amd64 arm64; do
@@ -59,7 +59,7 @@ jobs:
             done
             # systemd behaviour can only be checked on a VM whose OS matches the release.
             case "$r" in
-              22.04|24.04)
+              22.04|24.04|26.04)
                 sysd=$(jq -c --arg r "$r" --arg n "ubuntu-$r" \
                   '. + [{release: $r, runner: $n}]' <<< "$sysd") ;;
             esac

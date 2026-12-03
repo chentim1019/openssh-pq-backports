@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Download a GitHub Release (private repo: needs an authenticated `gh`), verify the
-# checksums, and unpack the bundles into Ubuntu2004/, Ubuntu2204/ and Ubuntu2404/.
+# checksums, and unpack the bundles into Ubuntu2004/, Ubuntu2204/, Ubuntu2404/ and Ubuntu2604/.
 #
 # Usage: fetch-release.sh <tag> [<owner/repo>]
 #   owner/repo defaults to the repository of the current directory.

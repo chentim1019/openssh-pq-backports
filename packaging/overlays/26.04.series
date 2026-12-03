@@ -1,0 +1,4 @@
+# Patches applied on top of the vendored Ubuntu debian/ directory for Ubuntu 26.04 (resolute).
+# All Build-Depends of the Ubuntu packaging exist in resolute, and its debhelper (13.31) has
+# dh-sequence-installsysusers, so no changes are needed (checked against the resolute and
+# resolute-updates Packages indexes on 2026-12-04).

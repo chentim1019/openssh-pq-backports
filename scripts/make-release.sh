@@ -59,7 +59,7 @@ else
 fi
 
 cat > "$dist/RELEASE_NOTES.md" <<EOF
-# OpenSSH ${UPSTREAM_VERSION} for Ubuntu 20.04 / 22.04 / 24.04
+# OpenSSH ${UPSTREAM_VERSION} for Ubuntu 20.04 / 22.04 / 24.04 / 26.04
 
 Upstream OpenSSH ${UPSTREAM_VERSION} with ML-KEM (mlkem768x25519-sha256) key exchange, packaged
 as .deb for amd64 and arm64. This is NOT vanilla upstream: it carries the ~30 Debian/Ubuntu

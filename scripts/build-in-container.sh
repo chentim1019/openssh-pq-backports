@@ -4,7 +4,7 @@
 # like a distro build daemon would.
 #
 # Usage: build-in-container.sh <release> <outdir>
-#   release  20.04 | 22.04 | 24.04  (must match the container's /etc/os-release)
+#   release  20.04 | 22.04 | 24.04 | 26.04  (must match the container's /etc/os-release)
 #   outdir   receives *.deb, SHA256SUMS-<arch> and build.log
 #
 # Environment:
