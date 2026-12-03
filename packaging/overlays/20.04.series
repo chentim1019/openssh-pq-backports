@@ -3,9 +3,12 @@
 # The build script also installs debhelper 13.6 from focal-backports (>= 13.1 is needed).
 # case-label-decl-compat: focal's GCC 9 rejects the C23-style declarations after case labels
 # in the Ubuntu systemd socket activation patches (sshd.c, sshd-session.c).
+# no-socket-generator: sshd-socket-generator only links with LTO (focal has none) and is not packaged
+# in service mode, so it is not built.
 service-mode.patch
 sysusers-compat.patch
 unit-dir-compat.patch
 systemd-dev-compat.patch
 no-libfido2.patch
 case-label-decl-compat.patch
+no-socket-generator.patch

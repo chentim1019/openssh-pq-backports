@@ -1,0 +1,58 @@
+diff -ruN a/debian/patches/focal-no-socket-generator.patch b/debian/patches/focal-no-socket-generator.patch
+--- a/debian/patches/focal-no-socket-generator.patch
++++ b/debian/patches/focal-no-socket-generator.patch
+@@ -0,0 +1,46 @@
++Description: Do not build sshd-socket-generator on Ubuntu 20.04
++ The generator links most of sshd's authentication objects and only links when
++ link-time optimisation removes the code that refers to sshd-session.c symbols
++ (Ubuntu's own changelog notes that a build without LTO fails). Ubuntu 20.04's
++ default flags do not enable LTO, and this build keeps ssh.service start-up, so
++ the generator is neither needed nor packaged. Drop it from TARGETS and from the
++ install and uninstall rules; this also stops "make install" writing it to an
++ empty systemd_system_generator_dir, which focal's systemd.pc does not define.
++ Apply after every other patch of the series.
++Forwarded: not-needed
++
++--- a/Makefile.in
+++++ b/Makefile.in
++@@ -76,7 +76,7 @@
++ 
++ .SUFFIXES: .lo
++ 
++-TARGETS=ssh$(EXEEXT) sshd$(EXEEXT) sshd-session$(EXEEXT) sshd-auth$(EXEEXT) ssh-add$(EXEEXT) ssh-keygen$(EXEEXT) ssh-keyscan${EXEEXT} ssh-keysign${EXEEXT} ssh-pkcs11-helper$(EXEEXT) ssh-agent$(EXEEXT) scp$(EXEEXT) sftp-server$(EXEEXT) sftp$(EXEEXT) ssh-sk-helper$(EXEEXT) $(SK_STANDALONE) sshd-socket-generator$(EXEEXT)
+++TARGETS=ssh$(EXEEXT) sshd$(EXEEXT) sshd-session$(EXEEXT) sshd-auth$(EXEEXT) ssh-add$(EXEEXT) ssh-keygen$(EXEEXT) ssh-keyscan${EXEEXT} ssh-keysign${EXEEXT} ssh-pkcs11-helper$(EXEEXT) ssh-agent$(EXEEXT) scp$(EXEEXT) sftp-server$(EXEEXT) sftp$(EXEEXT) ssh-sk-helper$(EXEEXT) $(SK_STANDALONE)
++ 
++ LIBOPENSSH_OBJS=\
++ 	ssh_api.o \
++@@ -450,7 +450,6 @@
++ 	$(MKDIR_P) $(DESTDIR)$(mandir)/$(mansubdir)5
++ 	$(MKDIR_P) $(DESTDIR)$(mandir)/$(mansubdir)8
++ 	$(MKDIR_P) $(DESTDIR)$(libexecdir)
++-	$(MKDIR_P) $(DESTDIR)$(systemd_system_generator_dir)
++ 	$(MKDIR_P) -m 0755 $(DESTDIR)$(PRIVSEP_PATH)
++ 	$(INSTALL) -m 0755 $(STRIP_OPT) ssh$(EXEEXT) $(DESTDIR)$(bindir)/ssh$(EXEEXT)
++ 	$(INSTALL) -m 0755 $(STRIP_OPT) scp$(EXEEXT) $(DESTDIR)$(bindir)/scp$(EXEEXT)
++@@ -482,7 +481,6 @@
++ 	$(INSTALL) -m 644 ssh-keysign.8.out $(DESTDIR)$(mandir)/$(mansubdir)8/ssh-keysign.8
++ 	$(INSTALL) -m 644 ssh-pkcs11-helper.8.out $(DESTDIR)$(mandir)/$(mansubdir)8/ssh-pkcs11-helper.8
++ 	$(INSTALL) -m 644 ssh-sk-helper.8.out $(DESTDIR)$(mandir)/$(mansubdir)8/ssh-sk-helper.8
++-	$(INSTALL) -m 0755 $(STRIP_OPT) sshd-socket-generator$(EXEEXT) $(DESTDIR)$(systemd_system_generator_dir)/sshd-socket-generator$(EXEEXT)
++ 
++ install-sysconf:
++ 	$(MKDIR_P) $(DESTDIR)$(sysconfdir)
++@@ -539,7 +537,6 @@
++ 	-rm -f $(DESTDIR)$(bindir)/ssh-keyscan$(EXEEXT)
++ 	-rm -f $(DESTDIR)$(bindir)/sftp$(EXEEXT)
++ 	-rm -f $(DESTDIR)$(sbindir)/sshd$(EXEEXT)
++-	-rm -f $(DESTDIR)$(systemd_system_generator_dir)/sshd-socket-generator$(EXEEXT)
++ 	-rm -r $(DESTDIR)$(SFTP_SERVER)$(EXEEXT)
++ 	-rm -f $(DESTDIR)$(SSH_KEYSIGN)$(EXEEXT)
++ 	-rm -f $(DESTDIR)$(SSH_PKCS11_HELPER)$(EXEEXT)
+diff -ruN a/debian/patches/series b/debian/patches/series
+--- a/debian/patches/series
++++ b/debian/patches/series
+@@ -29,3 +29,4 @@
+ CVE-2026-106553-3.patch
+ lp2166842-avoid-spurious-disconnect-if-connecting-as-.patch
+ focal-case-label-decl.patch
++focal-no-socket-generator.patch
