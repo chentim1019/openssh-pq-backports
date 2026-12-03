@@ -1,0 +1,52 @@
+diff -ruN a/debian/patches/focal-case-label-decl.patch b/debian/patches/focal-case-label-decl.patch
+--- a/debian/patches/focal-case-label-decl.patch
++++ b/debian/patches/focal-case-label-decl.patch
+@@ -0,0 +1,40 @@
++Description: Allow declarations after case labels with GCC older than 11
++ The Ubuntu systemd socket activation patches declare variables directly after
++ "case" labels. That is only valid from C23, which GCC 11 and later accept in
++ every language mode but Ubuntu 20.04's GCC 9 rejects ("a label can only be part
++ of a statement and a declaration is not a statement"). An empty statement after
++ each label makes the code valid C17 without changing its behaviour.
++ Apply after every other patch of the series.
++Forwarded: not-needed
++
++--- a/sshd.c
+++++ b/sshd.c
++@@ -874,7 +874,7 @@
++ 
++ 	switch (family) {
++ 	case AF_INET:
++-	case AF_INET6:
+++	case AF_INET6:;
++ 		char host[NI_MAXHOST] = {}, strport[NI_MAXSERV] = {};
++ 
++ 	        ret = getnameinfo((struct sockaddr *)&addr, len,
++@@ -890,7 +890,7 @@
++ 	        xasprintf(&listen_on_str, "%s port %s.", host, strport);
++ 	        break;
++ 
++-	case AF_VSOCK:
+++	case AF_VSOCK:;
++ 	        struct sockaddr_vm *vm = (struct sockaddr_vm *)&addr;
++ 
++ 	        if (vm->svm_cid == VMADDR_CID_ANY)
++--- a/sshd-session.c
+++++ b/sshd-session.c
++@@ -932,7 +932,7 @@
++ 			    SSH_RELEASE, SSH_OPENSSL_VERSION);
++ 			exit(0);
++ #ifdef SYSTEMD_SOCKET_ACTIVATION
++-		case 'N':
+++		case 'N':;
++ 			const char *errstr = NULL;
++ 
++ 			systemd_num_listen_fds = (int)strtonum(optarg, 1, INT_MAX - SYSTEMD_LISTEN_FDS_START, &errstr);
+diff -ruN a/debian/patches/series b/debian/patches/series
+--- a/debian/patches/series
++++ b/debian/patches/series
+@@ -28,3 +28,4 @@
+ lp-2150273-openssh-pam-upn.patch
+ CVE-2026-106553-3.patch
+ lp2166842-avoid-spurious-disconnect-if-connecting-as-.patch
++focal-case-label-decl.patch
