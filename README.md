@@ -5,9 +5,11 @@
 
 English: [README_en.md](README_en.md)
 
-> **狀態：尚未在 CI 實際建置過。** 本機只驗證了來源驗證、patch 套用與腳本邏輯，
-> 沒有任何 `.deb` 被建出來或安裝過。第一次在 GitHub 上執行時，預期需要依 log 微調（尤其是 20.04）。
-> 詳見 [CHANGELOG.md](CHANGELOG.md)。
+> **狀態（2026-12-04）：只有 24.04 在 CI 完整驗證過；22.04 與 20.04 尚未在 CI 執行。**
+> 24.04（`amd64`、`arm64`）已通過：建置、在原廠 openssh 之上升級安裝、真實登入協商出
+> `mlkem768x25519-sha256`，以及在真實 VM 上升級後 `ssh.service` / `ssh.socket` 啟用狀態與 22 埠不變。
+> 22.04 / 20.04 的 patch 只在本機驗證過套用與 debhelper 步驟順序，預期需要依 log 微調（尤其是 20.04）。
+> 尚未建立過任何 Release。詳見 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 這不是什麼
 

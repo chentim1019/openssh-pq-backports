@@ -6,9 +6,11 @@ and `arm64`, so machines can use the standardised post-quantum key exchange
 
 中文: [README.md](README.md)
 
-> **Status: never built in CI yet.** Locally only the source verification, patch application and
-> script logic were checked; no `.deb` has been built or installed. Expect to adjust things from the
-> logs on the first GitHub run (20.04 especially). See [CHANGELOG_en.md](CHANGELOG_en.md).
+> **Status (2026-12-04): only 24.04 is fully verified in CI; 22.04 and 20.04 have not run in CI yet.**
+> 24.04 (`amd64`, `arm64`) passed: build, upgrade over the stock openssh, a real login negotiating
+> `mlkem768x25519-sha256`, and on a real VM unchanged `ssh.service` / `ssh.socket` enablement and port 22 after the upgrade.
+> The 22.04 / 20.04 patches were only checked locally for application and debhelper step order; expect to
+> adjust them from the logs (20.04 especially). No Release has been created yet. See [CHANGELOG_en.md](CHANGELOG_en.md).
 
 ## What this is not
 

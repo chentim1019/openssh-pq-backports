@@ -16,8 +16,11 @@ English: [CHANGELOG_en.md](CHANGELOG_en.md)
 
 ### 已知限制
 
-- **尚未在 CI 實際建置過**；本機僅驗證來源驗證、patch 套用、打包腳本與 workflow 的 `plan` 邏輯，
-  以及 22.04 組裝樹在 debhelper 13.6 下的 `dh --no-act` 步驟順序。
+- **只有 24.04 在 CI 完整驗證過**（`amd64`、`arm64`：建置、升級安裝、ML-KEM 登入、真實 VM 的 systemd 狀態檢查）。
+  22.04 與 20.04 尚未在 CI 執行；它們的 patch 僅在本機驗證過套用，以及 22.04 組裝樹在 debhelper 13.6 下的 `dh --no-act` 步驟順序。
+- 建置期間只執行上游的單元測試與相容性測試；完整的整合回歸測試（`openssh-tests` 套件）不會執行。
+- 升級會由 postinst 自動產生新的 `MLDSA44-ED25519` 主機金鑰（10.6 新增的實驗性 PQ 簽章金鑰類型）。
+- 升級後 `ssh.service` 在 socket activation 下會處於閒置（inactive），連線時才會啟動；已建立的連線是否會被中斷尚未驗證。
 - 20.04 的 systemd 245 無法在本機測試：`sshd-socket-generator` 所需的 `systemd_system_generator_dir` 變數在 focal 不存在
   （預期只會多裝一個不進套件的檔案），`.sysusers` 檔案能否被 systemd 245 解析也未驗證。
 - 20.04 因 libfido2 過舊，不含內建 FIDO2/security key 支援。

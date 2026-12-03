@@ -18,8 +18,14 @@
 
 ### Known limitations
 
-- **Never built in CI yet**; locally only the source verification, patch application, packaging script and the
-  workflow's `plan` logic were checked, plus the `dh --no-act` step order of the 22.04 tree under debhelper 13.6.
+- **Only 24.04 is fully verified in CI** (`amd64`, `arm64`: build, upgrade over the stock openssh, ML-KEM login,
+  systemd state check on a real VM). 22.04 and 20.04 have not run in CI; their patches were only checked locally for
+  application, plus the `dh --no-act` step order of the 22.04 tree under debhelper 13.6.
+- Only the upstream unit and compat tests run during the build; the full integration regression suite
+  (the `openssh-tests` package) is not run.
+- The upgrade makes postinst generate a new `MLDSA44-ED25519` host key (a new experimental PQ signature key type in 10.6).
+- After the upgrade `ssh.service` is idle (inactive) under socket activation and starts on the next connection;
+  whether established connections survive the upgrade has not been verified.
 - 20.04's systemd 245 could not be tested locally: the `systemd_system_generator_dir` variable that
   `sshd-socket-generator` uses does not exist on focal (expected to leave one extra file that goes into no package),
   and whether systemd 245 parses the `.sysusers` files is unverified.
