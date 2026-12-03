@@ -1,0 +1,37 @@
+Description: Run dh_installsysusers explicitly on debhelper 13.6
+ Ubuntu 20.04 and 22.04 ship debhelper 13.6, which has dh_installsysusers but runs it
+ by default only from compat 14 and has no dh-sequence-installsysusers virtual package.
+ Drop that Build-Depends and call the command from a hook that runs before
+ dh_installtmpfiles, so the sshd user and the _ssh group exist before systemd-tmpfiles
+ applies openssh-client.tmpfiles (ssh-agent 2755 root:_ssh). dh_installsysusers also
+ adds the systemd-sysusers dependency and the postinst snippet.
+ Apply after service-mode.patch.
+Forwarded: not-needed
+
+diff -ruN a/debian/control b/debian/control
+--- a/debian/control	2026-11-17 22:06:09.000000000 +0800
++++ b/debian/control	2026-12-04 01:16:15.024318724 +0800
+@@ -8,7 +8,6 @@
+  debhelper-compat (= 13),
+  dh-exec,
+  dh-runit (>= 2.8.8),
+- dh-sequence-installsysusers,
+  libaudit-dev [linux-any],
+  libcrypt-dev,
+  libedit-dev,
+diff -ruN a/debian/rules b/debian/rules
+--- a/debian/rules	2026-12-04 01:08:10.147373547 +0800
++++ b/debian/rules	2026-12-04 01:16:15.025318733 +0800
+@@ -198,6 +198,12 @@
+ override_dh_installinit:
+ 	dh_installinit -R --name ssh
+ 
++# dh_installsysusers is only part of the default sequence from compat 14 in this
++# debhelper, and dh-sequence-installsysusers does not exist. Run it explicitly, and before
++# dh_installtmpfiles so the _ssh group exists when openssh-client.tmpfiles is applied.
++execute_before_dh_installtmpfiles:
++	dh_installsysusers
++
+ override_dh_installsystemd:
+ 	dh_installsystemd -popenssh-server ssh.service
+ 	dh_installsystemd -popenssh-server --no-enable ssh.socket

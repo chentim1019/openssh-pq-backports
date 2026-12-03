@@ -1,0 +1,14 @@
+# Build outputs fetched from releases or produced locally
+Ubuntu2004/*.deb
+Ubuntu2004/SHA256SUMS-*
+Ubuntu2204/*.deb
+Ubuntu2204/SHA256SUMS-*
+Ubuntu2404/*.deb
+Ubuntu2404/SHA256SUMS-*
+/out/
+/dist/
+/artifacts/
+
+# Editor and OS noise
+*.swp
+.DS_Store

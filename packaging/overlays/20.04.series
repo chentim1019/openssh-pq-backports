@@ -1,0 +1,8 @@
+# Patches applied (in order) on top of the vendored Ubuntu debian/ directory for Ubuntu 20.04.
+# Same as 22.04, plus: focal's libfido2 (1.3.1) is older than the required 1.5.0.
+# The build script also installs debhelper 13.6 from focal-backports (>= 13.1 is needed).
+service-mode.patch
+sysusers-compat.patch
+unit-dir-compat.patch
+systemd-dev-compat.patch
+no-libfido2.patch

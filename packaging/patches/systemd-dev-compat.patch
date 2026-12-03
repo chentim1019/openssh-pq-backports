@@ -1,0 +1,18 @@
+Description: Build-depend on systemd instead of systemd-dev
+ systemd-dev only exists from systemd 256. On older releases the systemd.pc
+ file used by sshd-socket-generator.patch is shipped by the systemd package.
+ Apply after unit-dir-compat.patch.
+Forwarded: not-needed
+
+diff -ruN a/debian/control b/debian/control
+--- a/debian/control	2026-12-04 01:16:15.024318724 +0800
++++ b/debian/control	2026-12-04 01:16:15.119319496 +0800
+@@ -19,7 +19,7 @@
+  libwrap0-dev | libwrap-dev,
+  pkgconf,
+  zlib1g-dev,
+- systemd-dev,
++ systemd,
+ Standards-Version: 4.7.4
+ Uploaders:
+  Colin Watson <cjwatson@debian.org>,

@@ -1,0 +1,8 @@
+# Patches applied (in order) on top of the vendored Ubuntu debian/ directory for Ubuntu 22.04.
+# jammy runs sshd in service mode (ssh.service) rather than socket activation, and has
+# debhelper 13.6 (no dh-sequence-installsysusers, units must live in lib/systemd/system)
+# and no systemd-dev.
+service-mode.patch
+sysusers-compat.patch
+unit-dir-compat.patch
+systemd-dev-compat.patch

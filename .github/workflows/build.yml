@@ -1,0 +1,167 @@
+name: build-openssh-pq
+
+# Builds OpenSSH (see config/versions.env) as .deb packages for Ubuntu 20.04 / 22.04 / 24.04
+# on amd64 and arm64, smoke-tests them, and optionally publishes a GitHub Release.
+# Manual only: every run costs runner minutes in a private repository.
+
+on:
+  workflow_dispatch:
+    inputs:
+      releases:
+        description: "Ubuntu releases to build, comma separated"
+        type: string
+        default: "20.04,22.04,24.04"
+      skip_tests:
+        description: "Skip the upstream regression suite (DEB_BUILD_OPTIONS=nocheck)"
+        type: boolean
+        default: false
+      publish:
+        description: "Create a GitHub Release when every job succeeded"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-openssh-pq
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: plan
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      sysd: ${{ steps.plan.outputs.sysd }}
+      has_sysd: ${{ steps.plan.outputs.has_sysd }}
+    steps:
+      - id: plan
+        env:
+          RELEASES: ${{ inputs.releases }}
+        run: |
+          set -euo pipefail
+          # Split on commas, drop blanks and CRs (but NOT the newlines just created), dedupe.
+          mapfile -t want < <(tr ',' '\n' <<< "$RELEASES" | tr -d '[:blank:]\r' | grep -v '^$' | sort -u)
+          [ "${#want[@]}" -gt 0 ] || { echo "no releases requested" >&2; exit 1; }
+          build='[]'
+          sysd='[]'
+          for r in "${want[@]}"; do
+            case "$r" in
+              20.04|22.04|24.04) ;;
+              *) echo "unsupported release: $r" >&2; exit 1 ;;
+            esac
+            for arch in amd64 arm64; do
+              runner=ubuntu-24.04
+              if [ "$arch" = arm64 ]; then runner=ubuntu-24.04-arm; fi
+              build=$(jq -c --arg r "$r" --arg a "$arch" --arg n "$runner" \
+                '. + [{release: $r, arch: $a, runner: $n}]' <<< "$build")
+            done
+            # systemd behaviour can only be checked on a VM whose OS matches the release.
+            case "$r" in
+              22.04|24.04)
+                sysd=$(jq -c --arg r "$r" --arg n "ubuntu-$r" \
+                  '. + [{release: $r, runner: $n}]' <<< "$sysd") ;;
+            esac
+          done
+          echo "matrix={\"include\":$build}" >> "$GITHUB_OUTPUT"
+          echo "sysd={\"include\":$sysd}" >> "$GITHUB_OUTPUT"
+          if [ "$sysd" = '[]' ]; then has=false; else has=true; fi
+          echo "has_sysd=$has" >> "$GITHUB_OUTPUT"
+          echo "build matrix: $build"
+
+  build:
+    name: build ${{ matrix.release }} ${{ matrix.arch }}
+    needs: plan
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The build runs in a plain ubuntu:<release> container started with docker run
+      # (not the job-level `container:` key), so no JavaScript action has to run inside
+      # an old Ubuntu userland.
+      - name: Build packages in ubuntu:${{ matrix.release }}
+        env:
+          SKIP_TESTS: ${{ inputs.skip_tests && '1' || '0' }}
+        run: |
+          mkdir -p "out/${{ matrix.release }}-${{ matrix.arch }}"
+          docker run --rm \
+            -e SKIP_TESTS \
+            -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
+            -v "$PWD:/work" -w /work \
+            "ubuntu:${{ matrix.release }}" \
+            bash scripts/build-in-container.sh "${{ matrix.release }}" "/work/out/${{ matrix.release }}-${{ matrix.arch }}"
+
+      # A fresh container: nothing from the build environment is present, so a missing
+      # runtime dependency shows up here as an installation failure.
+      - name: Smoke test in a fresh ubuntu:${{ matrix.release }}
+        run: |
+          docker run --rm \
+            -v "$PWD:/work" -w /work \
+            "ubuntu:${{ matrix.release }}" \
+            bash scripts/smoke-test.sh "${{ matrix.release }}" "/work/out/${{ matrix.release }}-${{ matrix.arch }}"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: debs-${{ matrix.release }}-${{ matrix.arch }}
+          path: out/${{ matrix.release }}-${{ matrix.arch }}/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  systemd-check:
+    name: systemd upgrade check ${{ matrix.release }}
+    needs: [plan, build]
+    if: ${{ needs.plan.outputs.has_sysd == 'true' && needs.build.result == 'success' }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.sysd) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: debs-${{ matrix.release }}-amd64
+          path: debs
+      - name: Upgrade on a real systemd host and compare unit enablement
+        run: sudo env CI=true bash scripts/systemd-upgrade-check.sh "$PWD/debs"
+
+  release:
+    name: release
+    needs: [plan, build, systemd-check]
+    if: >-
+      ${{ inputs.publish && !cancelled() && needs.build.result == 'success'
+      && contains(fromJSON('["success","skipped"]'), needs.systemd-check.result) }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: debs-*
+          path: artifacts
+      - name: Bundle, checksum and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTS_SKIPPED: ${{ inputs.skip_tests && '1' || '0' }}
+        run: |
+          set -euo pipefail
+          bash scripts/make-release.sh artifacts dist
+          tag=$(cat dist/TAG)
+          gh release create "$tag" dist/*.tar.gz dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "$tag" \
+            --notes-file dist/RELEASE_NOTES.md

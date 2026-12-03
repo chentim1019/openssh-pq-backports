@@ -1,0 +1,79 @@
+Description: Keep ssh.service enabled (service mode) instead of Ubuntu socket activation
+ Ubuntu's packaging enables ssh.socket and disables ssh.service by default.
+ Hosts running Ubuntu 20.04/22.04 use ssh.service today, so restore the Debian
+ behaviour (ssh.service enabled, ssh.socket installed but not enabled) to avoid
+ silently changing how sshd is started on upgrade. Files are taken verbatim from
+ Debian openssh 1:10.6p2-1.
+Forwarded: not-needed
+
+diff -ruN a/debian/openssh-server.install b/debian/openssh-server.install
+--- a/debian/openssh-server.install	2026-11-17 22:06:09.000000000 +0800
++++ b/debian/openssh-server.install	2026-12-04 01:08:10.110373258 +0800
+@@ -23,5 +23,3 @@
+ # dh_apport would be neater, but at the time of writing it isn't in unstable
+ # yet.
+ debian/openssh-server.apport => usr/share/apport/package-hooks/openssh-server.py
+-
+-usr/lib/systemd/system-generators/sshd-socket-generator
+diff -ruN a/debian/openssh-server.links b/debian/openssh-server.links
+--- a/debian/openssh-server.links	2026-11-17 22:06:09.000000000 +0800
++++ b/debian/openssh-server.links	1970-01-01 08:00:00.000000000 +0800
+@@ -1,2 +0,0 @@
+-# Full alias of sshd.service -> ssh.service
+-usr/lib/systemd/system/ssh.service usr/lib/systemd/system/sshd.service 
+diff -ruN a/debian/openssh-server.postinst b/debian/openssh-server.postinst
+--- a/debian/openssh-server.postinst	2026-11-17 22:06:09.000000000 +0800
++++ b/debian/openssh-server.postinst	2026-12-04 01:08:10.112373274 +0800
+@@ -126,17 +126,6 @@
+ 
+ #DEBHELPER#
+ 
+-if [ -d /run/systemd/system ]; then
+-        # sshd-socket-generator is invoked on daemon-reload.
+-        systemctl daemon-reload
+-
+-        if deb-systemd-helper --quiet was-enabled ssh.socket; then
+-                deb-systemd-invoke restart ssh.socket
+-        elif deb-systemd-helper --quiet was-enabled ssh.service; then
+-                deb-systemd-invoke restart ssh.service
+-        fi
+-fi
+-
+ db_stop
+ 
+ exit 0
+diff -ruN a/debian/rules b/debian/rules
+--- a/debian/rules	2026-11-17 22:06:09.000000000 +0800
++++ b/debian/rules	2026-12-04 01:08:10.147373547 +0800
+@@ -199,8 +199,8 @@
+ 	dh_installinit -R --name ssh
+ 
+ override_dh_installsystemd:
+-	dh_installsystemd -popenssh-server --no-start ssh.socket
+-	dh_installsystemd -popenssh-server --no-enable --no-start ssh.service
++	dh_installsystemd -popenssh-server ssh.service
++	dh_installsystemd -popenssh-server --no-enable ssh.socket
+ 	dh_installsystemd -popenssh-server --no-start rescue-ssh.target
+ 	dh_installsystemd -popenssh-server sshd-keygen.service
+ 
+diff -ruN a/debian/systemd/ssh.socket b/debian/systemd/ssh.socket
+--- a/debian/systemd/ssh.socket	2026-11-17 22:06:09.000000000 +0800
++++ b/debian/systemd/ssh.socket	2026-12-04 01:08:10.109373250 +0800
+@@ -1,15 +1,11 @@
+ [Unit]
+ Description=OpenBSD Secure Shell server socket
+-Before=sockets.target ssh.service
++Before=sockets.target
+ ConditionPathExists=!/etc/ssh/sshd_not_to_be_run
+ 
+ [Socket]
+-ListenStream=0.0.0.0:22
+-ListenStream=[::]:22
+-BindIPv6Only=ipv6-only
++ListenStream=22
+ Accept=no
+-FreeBind=yes
+ 
+ [Install]
+ WantedBy=sockets.target
+-RequiredBy=ssh.service

@@ -1,0 +1,3 @@
+# Patches applied on top of the vendored Ubuntu debian/ directory for Ubuntu 24.04.
+# All Build-Depends of the Ubuntu packaging exist in noble (checked against the
+# noble Packages indexes on 2026-12-04), so no changes are needed.
