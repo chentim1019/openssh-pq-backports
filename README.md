@@ -59,6 +59,18 @@ the upgrade.
 scripts/fetch-release.sh <tag>      # e.g. openssh-10.6p2-1ubuntu2-bpo1; unpacks into Ubuntu2004/ … Ubuntu2604/
 ```
 
+Releases published after `-bpo1` carry a signed build provenance attestation (GitHub artifact attestation,
+Sigstore). To check that a bundle was built by this repository's workflow (needs `gh`):
+
+```
+gh attestation verify openssh-10.6p2-ubuntu24.04-amd64.tar.gz \
+    --repo chentim1019/openssh-pq-backports \
+    --signer-workflow chentim1019/openssh-pq-backports/.github/workflows/build.yml
+```
+
+`fetch-release.sh` only checks `SHA256SUMS`, which detects a corrupted download but not a replaced one.
+`-bpo1` was published before attestations existed and has none.
+
 On one non-critical machine first, keeping your current SSH session open:
 
 ```

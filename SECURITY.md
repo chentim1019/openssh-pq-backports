@@ -36,10 +36,15 @@ standard support, and this build adds no guarantees for it.
 
 ## Verifying downloads
 
-The Release assets are **not signed**. `SHA256SUMS` detects a corrupted download, but it is published next to
-the files, so it does not protect against someone who can replace both. The sources are checked at build time
-(upstream PGP signature and pinned hashes); if you need stronger assurance, review the repository and build it
-yourself from a pinned commit.
+Releases published after `-bpo1` carry a signed build provenance attestation (GitHub artifact attestation,
+Sigstore), which ties each bundle to the workflow run and commit that built it. Verify it with
+`gh attestation verify <bundle> --repo chentim1019/openssh-pq-backports` (the full command is in the README).
+That proves where a file was built; it does not prove that the code is free of vulnerabilities.
+
+`openssh-10.6p2-1ubuntu2-bpo1` was published before attestations existed and is **not signed**: its
+`SHA256SUMS` detects a corrupted download, but it sits next to the files, so it does not protect against someone
+who can replace both. The sources are checked at build time (upstream PGP signature and pinned hashes); if you
+need stronger assurance, review the repository and build it yourself from a pinned commit.
 
 ---
 
@@ -76,5 +81,11 @@ yourself from a pinned commit.
 
 ### 驗證下載
 
-Release 資產**沒有簽章**。`SHA256SUMS` 只能偵測下載損毀；它與檔案放在同一處，所以擋不住能同時替換兩者的人。
-建置時會檢查來源（上游 PGP 簽章與釘死的雜湊）；若需要更強的保證，請審閱 repo 並從固定的 commit 自行建置。
+`-bpo1` 之後發佈的 Release 附有簽署過的建置來源證明（GitHub artifact attestation，Sigstore），
+把每個 bundle 綁定到建出它的 workflow 執行與 commit。用
+`gh attestation verify <bundle> --repo chentim1019/openssh-pq-backports` 驗證（完整指令見 README）。
+它證明的是檔案在哪裡建出來，不代表程式碼沒有漏洞。
+
+`openssh-10.6p2-1ubuntu2-bpo1` 是在有簽章之前發佈的，**沒有簽章**：它的 `SHA256SUMS` 只能偵測下載損毀，
+而且與檔案放在同一處，擋不住能同時替換兩者的人。建置時會檢查來源（上游 PGP 簽章與釘死的雜湊）；
+若需要更強的保證，請審閱 repo 並從固定的 commit 自行建置。

@@ -55,6 +55,18 @@ Actions → **build-openssh-pq** → Run workflow。
 scripts/fetch-release.sh <tag>      # 例如 openssh-10.6p2-1ubuntu2-bpo1；解開到 Ubuntu2004/ … Ubuntu2604/
 ```
 
+`-bpo1` 之後發佈的 Release 附有簽署過的建置來源證明（GitHub artifact attestation，Sigstore）。
+要確認某個 bundle 是由本 repo 的 workflow 建出來的（需要 `gh`）：
+
+```
+gh attestation verify openssh-10.6p2-ubuntu24.04-amd64.tar.gz \
+    --repo chentim1019/openssh-pq-backports \
+    --signer-workflow chentim1019/openssh-pq-backports/.github/workflows/build.yml
+```
+
+`fetch-release.sh` 只檢查 `SHA256SUMS`，它能發現下載損毀，但發現不了被替換的檔案。
+`-bpo1` 是在有簽章之前發佈的，沒有這項證明。
+
 先在一台非關鍵機器上做，並保留目前的 SSH 連線：
 
 ```

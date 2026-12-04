@@ -6,8 +6,14 @@ English: [CHANGELOG_en.md](CHANGELOG_en.md)
 
 ### 新增
 
-- `SECURITY.md`（英文，另附中文段落）：說明什麼問題該回報到哪裡、本 repo 沒有私下回報管道、
-  不會自動追蹤上游安全公告，以及 Release 資產沒有簽章。
+- `SECURITY.md`（英文，另附中文段落）：說明什麼問題該回報到哪裡、本 repo 沒有私下回報管道，
+  以及不會自動追蹤上游安全公告。
+- release job 會在建立 Release 之前，用 GitHub artifact attestation（Sigstore 建置來源證明）簽署 bundle 與
+  `SHA256SUMS`；以 `gh attestation verify` 驗證。
+
+### 已知限制
+
+- 簽章步驟尚未實際執行過，要到下一次 Release 才會第一次執行。`-bpo1` 沒有簽章證明。
 
 ## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 

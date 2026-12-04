@@ -7,8 +7,13 @@
 ### Added
 
 - `SECURITY.md` (English with a Chinese section): what to report where, that there is no private reporting
-  channel for this repository, that upstream advisories are not monitored automatically, and that the Release
-  assets are unsigned.
+  channel for this repository, and that upstream advisories are not monitored automatically.
+- The release job signs the bundles and `SHA256SUMS` with a GitHub artifact attestation (Sigstore build
+  provenance) before it creates the Release; verify with `gh attestation verify`.
+
+### Known limitations
+
+- The attestation step has not run yet; it is first exercised by the next Release. `-bpo1` has no attestation.
 
 ## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 

@@ -82,6 +82,9 @@ patches of the packaging below plus the per-release adjustments listed here.
 
 \`\`\`
 sha256sum -c SHA256SUMS
+gh attestation verify openssh-${UPSTREAM_VERSION}-ubuntu<release>-<arch>.tar.gz \\
+    --repo ${GITHUB_REPOSITORY:-chentim1019/openssh-pq-backports} \\
+    --signer-workflow ${GITHUB_REPOSITORY:-chentim1019/openssh-pq-backports}/.github/workflows/build.yml
 tar -xzf openssh-${UPSTREAM_VERSION}-ubuntu<release>-<arch>.tar.gz
 sudo install -d -m 0755 /run/sshd   # sshd -t needs it; absent while ssh.service is idle
 sudo sshd -t                        # on the OLD version first, to see your current config is valid
