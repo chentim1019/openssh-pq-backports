@@ -2,6 +2,14 @@
 
 中文: [CHANGELOG.md](CHANGELOG.md)
 
+## [Unreleased]
+
+### Added
+
+- `SECURITY.md` (English with a Chinese section): what to report where, that there is no private reporting
+  channel for this repository, that upstream advisories are not monitored automatically, and that the Release
+  assets are unsigned.
+
 ## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 
 ### Added

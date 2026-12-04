@@ -3,7 +3,7 @@
 用 GitHub Actions 為 Ubuntu 20.04、22.04、24.04 與 26.04（`amd64`、`arm64`）建置 OpenSSH 10.6p2 的 `.deb`，
 讓較舊的 Ubuntu 也能使用後量子金鑰交換 `mlkem768x25519-sha256`（ML-KEM，NIST FIPS 203）。
 
-[English](README.md) · [變更記錄](CHANGELOG.md)
+[English](README.md) · [變更記錄](CHANGELOG.md) · [安全政策](SECURITY.md)
 
 > **非官方。** 成品是上游 OpenSSH 加上 Ubuntu 的 packaging，為較舊的版本重新建置。與 OpenSSH 專案、
 > Debian、Canonical 無關，也不在 Ubuntu 的安全更新涵蓋範圍內。

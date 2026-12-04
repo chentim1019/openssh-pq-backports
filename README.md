@@ -4,7 +4,7 @@ OpenSSH 10.6p2 `.deb` packages for Ubuntu 20.04, 22.04, 24.04 and 26.04 (`amd64`
 GitHub Actions. They let older Ubuntu releases use the post-quantum key exchange
 `mlkem768x25519-sha256` (ML-KEM, NIST FIPS 203).
 
-[中文說明](README_ZH.md) · [Changelog](CHANGELOG_en.md)
+[中文說明](README_ZH.md) · [Changelog](CHANGELOG_en.md) · [Security policy](SECURITY.md)
 
 > **Unofficial.** This is upstream OpenSSH plus Ubuntu's packaging, rebuilt for older releases. It is not
 > affiliated with the OpenSSH project, Debian or Canonical, and it is not covered by Ubuntu security updates.

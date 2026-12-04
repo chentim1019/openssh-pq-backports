@@ -2,6 +2,13 @@
 
 English: [CHANGELOG_en.md](CHANGELOG_en.md)
 
+## [Unreleased]
+
+### 新增
+
+- `SECURITY.md`（英文，另附中文段落）：說明什麼問題該回報到哪裡、本 repo 沒有私下回報管道、
+  不會自動追蹤上游安全公告，以及 Release 資產沒有簽章。
+
 ## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 
 ### 新增
