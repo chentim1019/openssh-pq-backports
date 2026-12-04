@@ -17,11 +17,9 @@
 | 22.04 | 已驗證 | 已驗證 | 通過 |
 | 20.04 | 已驗證 | 已驗證 | 無（GitHub 沒有 20.04 runner） |
 
-最近一次完整執行：四個版本、commit `b9de681`
-（[run 47183934144](https://github.com/chentim1019/openssh-pq-backports/actions/runs/47183934144)）。
+只有以上所有 job 在同一個 commit 上都通過，才會發佈 Release。
 
 「已驗證」指 CI 通過：建置、在原廠 openssh 之上升級安裝，以及真實登入協商出 `mlkem768x25519-sha256`。
-目前尚未發佈任何 Release。
 
 ## 套件內容
 
@@ -77,6 +75,8 @@ ssh -vv <host> 2>&1 | grep 'kex: algorithm'    # 應為 mlkem768x25519-sha256（
   的伺服器會警告。舊的 client 與網路設備可能連不上。
 - 升級會產生新的 `MLDSA44-ED25519` 主機金鑰（10.6 新增的實驗性後量子簽章類型）。
 - 建置時只執行上游的單元與相容性測試，不含完整回歸測試。
+- 套件的維護者已標示為 `openssh-pq-backports`，但版本字串與 SSH banner 仍含 `Ubuntu`（沿用自 packaging）。
+  尚未檢視 Canonical 的商標政策。
 - 未驗證：升級時已建立的 SSH 連線是否會中斷，以及 20.04 在 systemd 執行中的主機上的行為
   （只跑過容器內的烘培測試）。
 
@@ -86,6 +86,13 @@ ssh -vv <host> 2>&1 | grep 'kex: algorithm'    # 應為 mlkem768x25519-sha256（
 2. 把新的 `debian.tar.xz` 放進 `packaging/`，執行
    `scripts/maintainer/verify-ubuntu-packaging.sh <suite> openssh <版本> <檔案>`，通過才採用。
 3. 確認 `packaging/patches/` 內的 patch 仍能套用（`scripts/prepare-source.sh` 失敗會直接停止）。
+
+## 授權
+
+本 repo 自己的腳本、workflow、設定與文件採 MIT 授權（[LICENSE](LICENSE)）。
+套件本身不是：其中包含以 BSD 系授權散佈的 OpenSSH，以及 Ubuntu 的 packaging（`debian/*` 為 BSD-2-clause，
+apport hook 為 GPL-2+），詳見套件內的 `/usr/share/doc/openssh-common/copyright`。
+`packaging/patches/` 內的 patch 修改的是該 packaging，而放在 repo 內的 `debian.tar.xz` 保留它自己的授權。
 
 ## 目錄結構
 

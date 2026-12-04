@@ -49,6 +49,19 @@ while IFS= read -r line || [ -n "$line" ]; do
     applied+=("$name")
 done < "$series"
 
+# The vendored control file names "Ubuntu Developers" as maintainer, but these are not Ubuntu's
+# packages: name ourselves. XSBC-Original-Maintainer (Debian's) stays as the credit.
+[ -n "${PACKAGE_MAINTAINER:-}" ] || die "PACKAGE_MAINTAINER is not set in config/versions.env"
+case "$PACKAGE_MAINTAINER" in
+    *' <'*'@'*'>') ;;
+    *) die "PACKAGE_MAINTAINER must look like 'Name <address>': $PACKAGE_MAINTAINER" ;;
+esac
+control="$src/debian/control"
+[ "$(grep -c '^Maintainer: ' "$control")" -eq 1 ] || die "expected exactly one Maintainer line in debian/control"
+M="$PACKAGE_MAINTAINER" awk '/^Maintainer: /{print "Maintainer: " ENVIRON["M"]; next} {print}' "$control" > "$control.new"
+mv "$control.new" "$control"
+[ "$(grep -c "^Maintainer: ${PACKAGE_MAINTAINER}\$" "$control")" -eq 1 ] || die "failed to set the Maintainer in debian/control"
+
 version="${PACKAGING_DEB_VERSION}~bpo${release}.${BACKPORT_REVISION}"
 if [ "${#applied[@]}" -gt 0 ]; then
     adjustments=$(IFS=,; echo "${applied[*]}")

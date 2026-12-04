@@ -59,7 +59,7 @@ else
 fi
 
 cat > "$dist/RELEASE_NOTES.md" <<EOF
-# OpenSSH ${UPSTREAM_VERSION} for Ubuntu 20.04 / 22.04 / 24.04 / 26.04
+# OpenSSH ${UPSTREAM_VERSION} for Ubuntu 20.04 / 22.04 / 24.04 / 26.04 (unofficial rebuild)
 
 Upstream OpenSSH ${UPSTREAM_VERSION} with ML-KEM (mlkem768x25519-sha256) key exchange, packaged
 as .deb for amd64 and arm64. This is NOT vanilla upstream: it carries the ~30 Debian/Ubuntu
@@ -72,6 +72,9 @@ patches of the packaging below plus the per-release adjustments listed here.
 - Upstream tests: ${tests_line}
 - Build profile: \`${BUILD_PROFILES}\` (no ssh-askpass-gnome)
 - Per-release adjustments: see packaging/overlays/*.series in the repository
+- Licences: the packages carry OpenSSH's BSD-style licences and Ubuntu's packaging licences, see
+  /usr/share/doc/openssh-common/copyright; the build scripts in the repository are MIT
+- Maintainer field: ${PACKAGE_MAINTAINER} (unofficial rebuild, not affiliated with OpenSSH, Debian or Canonical)
 
 ## Install (per machine)
 

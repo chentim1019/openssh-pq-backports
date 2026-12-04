@@ -2,7 +2,7 @@
 
 English: [CHANGELOG_en.md](CHANGELOG_en.md)
 
-## [Unreleased] - 2026-12-04
+## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 
 ### 新增
 
@@ -15,12 +15,18 @@ English: [CHANGELOG_en.md](CHANGELOG_en.md)
   `ssh-agent` 權限（`2755 root:_ssh`）符合預期。
 - 以 GitHub Release 發佈（`publish` 預設關閉），並提供 `scripts/fetch-release.sh` 將成品放入
   `Ubuntu2004/`、`Ubuntu2204/`、`Ubuntu2404/`、`Ubuntu2604/`。
+- repo 自己的檔案採 MIT 授權（`LICENSE`）；套件本身保留 OpenSSH 與 Ubuntu packaging 各自的授權。
 - 文件改為英文優先：`README.md` 為英文版，`README_ZH.md` 為中文版（取代 `README_en.md`）。
+
+### 變更
+
+- 建置出的套件改以 `openssh-pq-backports` 為維護者（`config/versions.env` 的 `PACKAGE_MAINTAINER`），
+  不再是 `Ubuntu Developers`；Debian 原維護者仍保留在 `XSBC-Original-Maintainer`。
 
 ### 已知限制
 
-- 四個版本已在 CI 驗證（commit `b9de681`：建置、在原廠 openssh 之上升級安裝、兩種架構的 ML-KEM 登入，
-  以及 22.04 / 24.04 / 26.04 的真實 VM 檢查）。目前尚未發佈任何 Release。
+- 四個版本都在同一個 commit 上通過把關此次發佈的 CI job：建置、在原廠 openssh 之上升級安裝、兩種架構的
+  ML-KEM 登入，以及 22.04 / 24.04 / 26.04 的真實 VM 檢查。
 - 20.04 沒有真實 VM 檢查（GitHub 沒有 20.04 runner），只跑過容器內的烘培測試。它也沒有內建 FIDO2/security key
   支援（libfido2 過舊），並需要兩個建置 patch：修正 GCC 9 不接受的 `case` 標籤後宣告，以及不建置
   `sshd-socket-generator`（它只有在 LTO 下才能連結，focal 沒有 LTO，且 service 模式不會打包它）。
@@ -28,4 +34,5 @@ English: [CHANGELOG_en.md](CHANGELOG_en.md)
 - 升級會由 postinst 自動產生新的 `MLDSA44-ED25519` 主機金鑰（10.6 新增的實驗性 PQ 簽章金鑰類型）。
 - 升級後在 socket activation（24.04 / 26.04）下 `ssh.service` 會處於閒置（inactive），連線時才會啟動；
   已建立的連線是否會被中斷尚未驗證。
+- 版本字串與 SSH banner 仍含 `Ubuntu`（沿用自 packaging）；尚未檢視 Canonical 的商標政策。
 - 成品不再受 Ubuntu 安全更新涵蓋，需自行追蹤上游與 USN 並重新建置。

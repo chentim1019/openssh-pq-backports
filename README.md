@@ -18,11 +18,10 @@ GitHub Actions. They let older Ubuntu releases use the post-quantum key exchange
 | 22.04 | verified | verified | passed |
 | 20.04 | verified | verified | not available (GitHub has no 20.04 runner) |
 
-Last full run: all four releases on commit `b9de681`
-([run 47183934144](https://github.com/chentim1019/openssh-pq-backports/actions/runs/47183934144)).
+A Release is only published when every one of these jobs passed on the same commit.
 
 "Verified" means a CI run passed: build, upgrade over the stock openssh, and a real login that negotiated
-`mlkem768x25519-sha256`. No Release has been published yet.
+`mlkem768x25519-sha256`.
 
 ## What is in the packages
 
@@ -81,6 +80,8 @@ Test a **new** session before closing the old one, have console access, and keep
   clients since 10.1 warn when a server has no post-quantum KEX. Old clients and network gear may fail.
 - The upgrade creates a new `MLDSA44-ED25519` host key (experimental PQ signature type new in 10.6).
 - Only the upstream unit and compat tests run during the build, not the full regression suite.
+- The packages name `openssh-pq-backports` as maintainer, but the version string and the SSH banner still say
+  `Ubuntu` (inherited from the packaging). Canonical's trademark policy has not been reviewed.
 - Not verified: whether established SSH connections survive the upgrade, and how 20.04 behaves on a host
   with running systemd (only its container smoke test ran).
 
@@ -90,6 +91,13 @@ Test a **new** session before closing the old one, have console access, and keep
 2. Put the new `debian.tar.xz` in `packaging/` and run
    `scripts/maintainer/verify-ubuntu-packaging.sh <suite> openssh <version> <file>`; use it only if it passes.
 3. Check the patches in `packaging/patches/` still apply (`scripts/prepare-source.sh` stops on failure).
+
+## License
+
+The scripts, workflow, configuration and documentation in this repository are MIT licensed ([LICENSE](LICENSE)).
+The packages are not: they contain OpenSSH under its BSD-style licences and Ubuntu's packaging (BSD-2-clause for
+`debian/*`, GPL-2+ for the apport hooks), listed in `/usr/share/doc/openssh-common/copyright` inside the packages.
+The patches in `packaging/patches/` modify that packaging, and the vendored `debian.tar.xz` keeps its own licence.
 
 ## Layout
 
