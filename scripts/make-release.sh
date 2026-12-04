@@ -74,7 +74,9 @@ patches of the packaging below plus the per-release adjustments listed here.
 - Per-release adjustments: see packaging/overlays/*.series in the repository
 - Licences: the packages carry OpenSSH's BSD-style licences and Ubuntu's packaging licences, see
   /usr/share/doc/openssh-common/copyright; the build scripts in the repository are MIT
-- Maintainer field: ${PACKAGE_MAINTAINER} (unofficial rebuild, not affiliated with OpenSSH, Debian or Canonical)
+- Maintainer field: \`${PACKAGE_MAINTAINER}\` (unofficial rebuild, not affiliated with OpenSSH, Debian or Canonical)
+- Ubuntu 20.04: no built-in FIDO2/security-key support (libfido2 is too old), and it was only tested in a container,
+  not on a host running systemd
 
 ## Install (per machine)
 
