@@ -56,7 +56,7 @@ the upgrade.
 ## Install
 
 ```
-scripts/fetch-release.sh <tag>      # e.g. openssh-10.6p2-1ubuntu2-bpo1; unpacks into Ubuntu2004/ … Ubuntu2604/
+scripts/fetch-release.sh <tag>      # e.g. openssh-10.6p2-1ubuntu2-bpo2; unpacks into Ubuntu2004/ … Ubuntu2604/
 ```
 
 Releases published after `-bpo1` carry a signed build provenance attestation (GitHub artifact attestation,

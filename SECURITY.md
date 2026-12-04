@@ -23,7 +23,7 @@ issue; the maintainer may then enable private reporting or agree another way to 
 ## Supported versions
 
 Only the latest [Release](https://github.com/chentim1019/openssh-pq-backports/releases) is considered:
-currently `openssh-10.6p2-1ubuntu2-bpo1` (OpenSSH 10.6p2). Ubuntu 20.04 has also reached the end of Ubuntu's
+currently `openssh-10.6p2-1ubuntu2-bpo2` (OpenSSH 10.6p2). Ubuntu 20.04 has also reached the end of Ubuntu's
 standard support, and this build adds no guarantees for it.
 
 ## What to expect
@@ -70,7 +70,7 @@ need stronger assurance, review the repository and build it yourself from a pinn
 ### 支援的版本
 
 只考慮最新的 [Release](https://github.com/chentim1019/openssh-pq-backports/releases)：目前是
-`openssh-10.6p2-1ubuntu2-bpo1`（OpenSSH 10.6p2）。Ubuntu 20.04 也已結束 Ubuntu 的標準支援，這個建置不對它提供額外保證。
+`openssh-10.6p2-1ubuntu2-bpo2`（OpenSSH 10.6p2）。Ubuntu 20.04 也已結束 Ubuntu 的標準支援，這個建置不對它提供額外保證。
 
 ### 預期
 

@@ -2,7 +2,7 @@
 
 中文: [CHANGELOG.md](CHANGELOG.md)
 
-## [Unreleased]
+## [openssh-10.6p2-1ubuntu2-bpo2] - 2026-12-04
 
 ### Added
 
@@ -11,9 +11,14 @@
 - The release job signs the bundles and `SHA256SUMS` with a GitHub artifact attestation (Sigstore build
   provenance) before it creates the Release; verify with `gh attestation verify`.
 
+### Changed
+
+- Revision 2 uses the same OpenSSH source, Ubuntu packaging and patches as `-bpo1`; only the package version
+  suffix (`~bpo<release>.2`) changes. It is the first Release whose bundles and `SHA256SUMS` are attested.
+
 ### Known limitations
 
-- The attestation step has not run yet; it is first exercised by the next Release. `-bpo1` has no attestation.
+- `-bpo1` has no attestation (it was published before the attestation step existed) and stays unsigned.
 
 ## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 

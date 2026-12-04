@@ -2,7 +2,7 @@
 
 English: [CHANGELOG_en.md](CHANGELOG_en.md)
 
-## [Unreleased]
+## [openssh-10.6p2-1ubuntu2-bpo2] - 2026-12-04
 
 ### 新增
 
@@ -11,9 +11,14 @@ English: [CHANGELOG_en.md](CHANGELOG_en.md)
 - release job 會在建立 Release 之前，用 GitHub artifact attestation（Sigstore 建置來源證明）簽署 bundle 與
   `SHA256SUMS`；以 `gh attestation verify` 驗證。
 
+### 變更
+
+- 第 2 版使用與 `-bpo1` 相同的 OpenSSH 原始碼、Ubuntu packaging 與 patch，只有套件版本尾碼
+  （`~bpo<版本>.2`）不同。它是第一個 bundle 與 `SHA256SUMS` 都附有簽章證明的 Release。
+
 ### 已知限制
 
-- 簽章步驟尚未實際執行過，要到下一次 Release 才會第一次執行。`-bpo1` 沒有簽章證明。
+- `-bpo1` 沒有簽章證明（它發佈時簽章步驟還不存在），維持未簽章。
 
 ## [openssh-10.6p2-1ubuntu2-bpo1] - 2026-12-04
 

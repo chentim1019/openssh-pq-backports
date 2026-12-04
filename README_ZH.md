@@ -52,7 +52,7 @@ Actions → **build-openssh-pq** → Run workflow。
 ## 安裝
 
 ```
-scripts/fetch-release.sh <tag>      # 例如 openssh-10.6p2-1ubuntu2-bpo1；解開到 Ubuntu2004/ … Ubuntu2604/
+scripts/fetch-release.sh <tag>      # 例如 openssh-10.6p2-1ubuntu2-bpo2；解開到 Ubuntu2004/ … Ubuntu2604/
 ```
 
 `-bpo1` 之後發佈的 Release 附有簽署過的建置來源證明（GitHub artifact attestation，Sigstore）。
